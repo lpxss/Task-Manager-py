@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Task Manager</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/style-dark.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/animations.css" />
+    <style>
+      .login-page {
+        min-height: 100vh;
+        background: var(--bg-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--spacing-lg);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .login-page::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle,
+          rgba(249, 115, 22, 0.1) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+
+      .login-page::after {
+        content: "";
+        position: absolute;
+        bottom: -50%;
+        left: -50%;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle,
+          rgba(168, 85, 247, 0.1) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+
+      .login-container {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 420px;
+      }
+
+      .login-box {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: var(--spacing-xl);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      .login-header {
+        text-align: center;
+        margin-bottom: var(--spacing-xl);
+      }
+
+      .login-logo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(
+          135deg,
+          var(--accent-primary),
+          var(--accent-secondary)
+        );
+        border-radius: var(--radius-lg);
+        margin-bottom: var(--spacing-md);
+        box-shadow: 0 4px 16px rgba(249, 115, 22, 0.3);
+      }
+
+      .login-logo i {
+        font-size: 32px;
+        color: white;
+      }
+
+      .login-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: var(--spacing-xs);
+        background: linear-gradient(
+          135deg,
+          var(--accent-primary),
+          var(--accent-secondary)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .login-subtitle {
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      .login-form .form-group {
+        margin-bottom: var(--spacing-md);
+      }
+
+      .login-form label {
+        display: block;
+        margin-bottom: var(--spacing-sm);
+        color: var(--text-secondary);
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .login-form input {
+        width: 100%;
+        padding: 12px 16px;
+        background: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        color: var(--text-primary);
+        font-size: 14px;
+        transition: all 0.2s;
+      }
+
+      .login-form input:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+      }
+
+      .login-form input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .login-form .btn-login {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(
+          135deg,
+          var(--accent-primary),
+          var(--accent-secondary)
+        );
+        color: white;
+        border: none;
+        border-radius: var(--radius-md);
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: var(--spacing-md);
+        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+      }
+
+      .login-form .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+      }
+
+      .login-form .btn-login:active {
+        transform: translateY(0);
+      }
+
+      .login-form .btn-login:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .login-footer {
+        text-align: center;
+        margin-top: var(--spacing-lg);
+        padding-top: var(--spacing-lg);
+        border-top: 1px solid var(--border-color);
+      }
+
+      .login-footer-text {
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      .login-footer-link {
+        color: var(--accent-primary);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s;
+      }
+
+      .login-footer-link:hover {
+        color: var(--accent-secondary);
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-page">
+      <div class="login-container">
+        <div class="login-box">
+          <div class="login-header">
+            <div class="login-logo">
+              <i class="fas fa-tasks"></i>
+            </div>
+            <h1>Task Manager</h1>
+            <p class="login-subtitle">Entre para continuar</p>
+          </div>
+
+          <div id="message"></div>
+
+          <form id="loginForm" class="login-form">
+            <div class="form-group">
+              <label for="email">
+                <i class="fas fa-envelope" style="margin-right: 8px"></i>Email
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                autocomplete="email"
+                placeholder="seu@email.com"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="password">
+                <i class="fas fa-lock" style="margin-right: 8px"></i>Senha
+              </label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                autocomplete="current-password"
+                placeholder="••••••••"
+              />
+            </div>
+
+            <button type="submit" class="btn-login">
+              <i class="fas fa-sign-in-alt" style="margin-right: 8px"></i>Entrar
+            </button>
+          </form>
+
+          <div class="login-footer">
+            <p class="login-footer-text">
+              Não tem uma conta?
+              <a href="register.html" class="login-footer-link">Cadastre-se</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+      // Verifica se já está autenticado
+      redirectIfAuthenticated();
+
+      // Manipula o formulário de login
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const messageDiv = document.getElementById("message");
+          messageDiv.innerHTML = "";
+          messageDiv.className = "message";
+
+          const email = document.getElementById("email").value;
+          const password = document.getElementById("password").value;
+          const submitButton = e.target.querySelector('button[type="submit"]');
+
+          // Desabilita o botão durante a requisição
+          submitButton.disabled = true;
+          submitButton.innerHTML =
+            '<i class="fas fa-spinner fa-spin" style="margin-right: 8px"></i>Entrando...';
+
+          try {
+            // #region agent log
+            fetch(
+              "http://127.0.0.1:7242/ingest/7d8bc577-ca75-46a4-b2be-f299588ef68d",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  location: "login.html:56",
+                  message: "form submit calling login",
+                  data: { email },
+                  timestamp: Date.now(),
+                  sessionId: "debug-session",
+                  runId: "run1",
+                  hypothesisId: "C",
+                }),
+              }
+            ).catch(() => {});
+            // #endregion
+            await AuthAPI.login(email, password);
+
+            // #region agent log
+            fetch(
+              "http://127.0.0.1:7242/ingest/7d8bc577-ca75-46a4-b2be-f299588ef68d",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  location: "login.html:60",
+                  message: "login completed successfully",
+                  data: { email },
+                  timestamp: Date.now(),
+                  sessionId: "debug-session",
+                  runId: "run1",
+                  hypothesisId: "C",
+                }),
+              }
+            ).catch(() => {});
+            // #endregion
+
+            // Login bem-sucedido, redireciona para o dashboard
+            window.location.href = "dashboard.html";
+          } catch (error) {
+            // #region agent log
+            fetch(
+              "http://127.0.0.1:7242/ingest/7d8bc577-ca75-46a4-b2be-f299588ef68d",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  location: "login.html:67",
+                  message: "login catch error",
+                  data: { error: error.message, errorType: error.name },
+                  timestamp: Date.now(),
+                  sessionId: "debug-session",
+                  runId: "run1",
+                  hypothesisId: "C",
+                }),
+              }
+            ).catch(() => {});
+            // #endregion
+            // Mostra mensagem de erro
+            messageDiv.className = "message error";
+            messageDiv.textContent =
+              error.message ||
+              "Erro ao fazer login. Verifique suas credenciais.";
+          } finally {
+            submitButton.disabled = false;
+            submitButton.innerHTML =
+              '<i class="fas fa-sign-in-alt" style="margin-right: 8px"></i>Entrar';
+          }
+        });
+    </script>
+  </body>
+</html>

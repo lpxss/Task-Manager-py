@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings - Task Manager</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/style-dark.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/animations.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <i class="fas fa-tasks"></i>
+          <h1>Task Manager</h1>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" class="nav-item">
+            <i class="fas fa-chart-line"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="tasks.html" class="nav-item">
+            <i class="fas fa-tasks"></i>
+            <span>Tasks</span>
+          </a>
+          <a href="people.html" class="nav-item">
+            <i class="fas fa-users"></i>
+            <span>People</span>
+          </a>
+          <a href="notifications.html" class="nav-item">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+          </a>
+          <a href="settings.html" class="nav-item active">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <div style="font-size: 12px; color: var(--text-muted); text-align: center">
+            v1.0.0
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-content">
+        <div class="topbar">
+          <div class="topbar-left">
+            <h2 class="page-title">Settings</h2>
+          </div>
+          <div class="topbar-right">
+            <button class="topbar-btn" id="notificationBtn" onclick="window.location.href='notifications.html'">
+              <i class="fas fa-bell"></i>
+              <span class="topbar-badge hidden" id="notificationBadge">0</span>
+            </button>
+            <div class="user-menu" onclick="toggleUserMenu()">
+              <div class="user-avatar-small" id="userAvatar">U</div>
+              <span class="user-email" id="userEmail" style="font-size: 14px">user@example.com</span>
+              <i class="fas fa-chevron-down" style="font-size: 12px"></i>
+            </div>
+            <div class="user-menu-dropdown" id="userMenuDropdown">
+              <a href="settings.html" class="dropdown-item">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+              </a>
+              <a href="settings.html" class="dropdown-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+              </a>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item" onclick="AuthAPI.logout(); return false;">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-content">
+          <div id="message"></div>
+
+          <!-- Profile Section -->
+          <div class="card" style="margin-bottom: var(--spacing-lg)">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="fas fa-user"></i> Profile Information
+              </h3>
+            </div>
+            <div class="card-body">
+              <div style="display: flex; align-items: center; gap: var(--spacing-lg); margin-bottom: var(--spacing-lg)">
+                <div class="user-avatar" style="width: 80px; height: 80px; font-size: 32px">
+                  <span id="profileAvatar">U</span>
+                </div>
+                <div>
+                  <div style="font-size: 24px; font-weight: 600; color: var(--text-primary); margin-bottom: var(--spacing-xs)">
+                    <span id="profileEmail">user@example.com</span>
+                  </div>
+                  <div style="font-size: 14px; color: var(--text-muted)">
+                    Usuário do Task Manager
+                  </div>
+                </div>
+              </div>
+              
+              <div style="padding: var(--spacing-md); background: var(--bg-tertiary); border-radius: var(--radius-md)">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md)">
+                  <div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: var(--spacing-xs)">Email</div>
+                    <div style="font-weight: 600; color: var(--text-primary)" id="profileEmailField">user@example.com</div>
+                  </div>
+                  <div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: var(--spacing-xs)">Status</div>
+                    <div style="font-weight: 600; color: var(--success)">
+                      <i class="fas fa-check-circle"></i> Ativo
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Account Actions -->
+          <div class="card" style="margin-bottom: var(--spacing-lg)">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="fas fa-cog"></i> Account Actions
+              </h3>
+            </div>
+            <div class="card-body">
+              <div style="display: flex; flex-direction: column; gap: var(--spacing-md)">
+                <button class="btn btn-secondary" onclick="handleLogout()" style="justify-content: flex-start">
+                  <i class="fas fa-sign-out-alt"></i>
+                  <span>Logout</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- About Section -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="fas fa-info-circle"></i> About
+              </h3>
+            </div>
+            <div class="card-body">
+              <div style="display: flex; flex-direction: column; gap: var(--spacing-sm)">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--spacing-sm) 0; border-bottom: 1px solid var(--border-color)">
+                  <div style="color: var(--text-secondary)">Version</div>
+                  <div style="font-weight: 600; color: var(--text-primary)">1.0.0</div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--spacing-sm) 0; border-bottom: 1px solid var(--border-color)">
+                  <div style="color: var(--text-secondary)">API Endpoint</div>
+                  <div style="font-weight: 600; color: var(--text-primary); font-family: monospace; font-size: 12px">http://localhost:8000</div>
+                </div>
+                <div style="padding: var(--spacing-sm) 0; color: var(--text-muted); font-size: 14px; line-height: 1.6">
+                  Task Manager - Sistema de gerenciamento de tarefas com autenticação JWT,
+                  desenvolvido com FastAPI (backend) e JavaScript puro (frontend).
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+      // Verifica autenticação
+      if (!requireAuth()) {
+        // Redirecionamento será feito pela função requireAuth
+      } else {
+        document.addEventListener('DOMContentLoaded', () => {
+          updateUserInfo();
+          updateNotificationBadge();
+          setInterval(updateNotificationBadge, 30000);
+        });
+      }
+
+      function updateUserInfo() {
+        const userEmail = localStorage.getItem('user_email') || 'user@example.com';
+        const userInitials = userEmail ? userEmail.substring(0, 2).toUpperCase() : 'U';
+        
+        document.getElementById('userEmail').textContent = userEmail;
+        document.getElementById('userAvatar').textContent = userInitials;
+        document.getElementById('profileEmail').textContent = userEmail;
+        document.getElementById('profileEmailField').textContent = userEmail;
+        document.getElementById('profileAvatar').textContent = userInitials;
+      }
+
+      function handleLogout() {
+        if (confirm('Tem certeza que deseja fazer logout?')) {
+          AuthAPI.logout();
+        }
+      }
+
+      function showMessage(text, type = "info") {
+        const messageDiv = document.getElementById("message");
+        messageDiv.className = `message ${type}`;
+        messageDiv.textContent = text;
+        messageDiv.style.display = "block";
+        setTimeout(() => {
+          messageDiv.textContent = "";
+          messageDiv.className = "";
+          messageDiv.style.display = "none";
+        }, 5000);
+      }
+    </script>
+  </body>
+</html>
+

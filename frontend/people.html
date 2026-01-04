@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>People - Task Manager</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/style-dark.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/animations.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <i class="fas fa-tasks"></i>
+          <h1>Task Manager</h1>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" class="nav-item">
+            <i class="fas fa-chart-line"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="tasks.html" class="nav-item">
+            <i class="fas fa-tasks"></i>
+            <span>Tasks</span>
+          </a>
+          <a href="people.html" class="nav-item active">
+            <i class="fas fa-users"></i>
+            <span>People</span>
+          </a>
+          <a href="notifications.html" class="nav-item">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+          </a>
+          <a href="settings.html" class="nav-item">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <div style="font-size: 12px; color: var(--text-muted); text-align: center">
+            v1.0.0
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-content">
+        <div class="topbar">
+          <div class="topbar-left">
+            <h2 class="page-title">People</h2>
+          </div>
+          <div class="topbar-right">
+            <button class="topbar-btn" id="notificationBtn" onclick="window.location.href='notifications.html'">
+              <i class="fas fa-bell"></i>
+              <span class="topbar-badge hidden" id="notificationBadge">0</span>
+            </button>
+            <div class="user-menu" onclick="toggleUserMenu()">
+              <div class="user-avatar-small" id="userAvatar">U</div>
+              <span class="user-email" id="userEmail" style="font-size: 14px">user@example.com</span>
+              <i class="fas fa-chevron-down" style="font-size: 12px"></i>
+            </div>
+            <div class="user-menu-dropdown" id="userMenuDropdown">
+              <a href="settings.html" class="dropdown-item">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+              </a>
+              <a href="settings.html" class="dropdown-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+              </a>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item" onclick="AuthAPI.logout(); return false;">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-content">
+          <div id="message"></div>
+
+          <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center">
+              <h3 class="card-title">Team Members</h3>
+              <button class="btn btn-sm btn-secondary" onclick="loadData()">
+                <i class="fas fa-sync-alt"></i> Atualizar
+              </button>
+            </div>
+            <div class="card-body" style="padding: 0">
+              <div id="peopleList">
+                <div style="padding: var(--spacing-xl); text-align: center; color: var(--text-muted)">
+                  <div class="spinner" style="margin: 0 auto 20px"></div>
+                  <p>Carregando membros da equipe...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+      let users = [];
+      let tasks = [];
+
+      // Verifica autenticação
+      if (!requireAuth()) {
+        // Redirecionamento será feito pela função requireAuth
+      } else {
+        document.addEventListener('DOMContentLoaded', () => {
+          updateUserInfo();
+          loadData();
+          updateNotificationBadge();
+          setInterval(updateNotificationBadge, 30000);
+        });
+      }
+
+      function updateUserInfo() {
+        const userEmail = localStorage.getItem('user_email') || 'user@example.com';
+        const userInitials = userEmail ? userEmail.substring(0, 2).toUpperCase() : 'U';
+        document.getElementById('userEmail').textContent = userEmail;
+        document.getElementById('userAvatar').textContent = userInitials;
+      }
+
+      function getInitials(email) {
+        if (!email) return "?";
+        const parts = email.split("@")[0].split(/[._-]/);
+        if (parts.length >= 2) {
+          return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+        return email.substring(0, 2).toUpperCase();
+      }
+
+      function escapeHtml(text) {
+        if (!text) return "";
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function getStatusLabel(status) {
+        const labels = {
+          TO_DO: "To Do",
+          IN_PROGRESS: "In Progress",
+          DONE: "Done",
+        };
+        return labels[status] || status;
+      }
+
+      function getPriorityLabel(priority) {
+        const labels = {
+          LOW: "Baixa",
+          MEDIUM: "Média",
+          HIGH: "Alta",
+          CRITICAL: "Crítica",
+        };
+        return labels[priority] || priority;
+      }
+
+      function formatDate(dateString) {
+        if (!dateString) return "-";
+        const date = new Date(dateString);
+        return date.toLocaleDateString("pt-BR");
+      }
+
+      async function loadData() {
+        try {
+          [users, tasks] = await Promise.all([
+            UserAPI.getAll(),
+            TaskAPI.getAll()
+          ]);
+          renderPeople();
+        } catch (error) {
+          showMessage("Erro ao carregar dados: " + error.message, "error");
+          if (error.message.includes("401") || error.message.includes("Token")) {
+            setTimeout(() => AuthAPI.logout(), 2000);
+          }
+        }
+      }
+
+      function renderPeople() {
+        const container = document.getElementById("peopleList");
+        
+        if (users.length === 0) {
+          container.innerHTML = `
+            <div style="padding: var(--spacing-xl); text-align: center; color: var(--text-muted)">
+              <i class="fas fa-users" style="font-size: 48px; margin-bottom: var(--spacing-md); opacity: 0.5"></i>
+              <p>Nenhum usuário encontrado</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = users
+          .map(user => {
+            // Encontra tarefas atribuídas a este usuário
+            const assignedTasks = tasks.filter(task => 
+              task.assigned_user_ids && task.assigned_user_ids.includes(user.id)
+            );
+
+            const todoCount = assignedTasks.filter(t => t.status === "TO_DO").length;
+            const inProgressCount = assignedTasks.filter(t => t.status === "IN_PROGRESS").length;
+            const doneCount = assignedTasks.filter(t => t.status === "DONE").length;
+
+            return `
+              <div style="padding: var(--spacing-lg); border-bottom: 1px solid var(--border-color); transition: background 0.2s" 
+                   onmouseover="this.style.background='var(--bg-hover)'" 
+                   onmouseout="this.style.background='transparent'">
+                <div style="display: flex; align-items: center; gap: var(--spacing-md); margin-bottom: var(--spacing-md)">
+                  <div class="user-avatar" style="width: 48px; height: 48px; font-size: 18px">
+                    ${getInitials(user.email)}
+                  </div>
+                  <div style="flex: 1">
+                    <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 4px">
+                      ${escapeHtml(user.email)}
+                    </div>
+                    <div style="font-size: 14px; color: var(--text-muted)">
+                      ${assignedTasks.length} tarefa${assignedTasks.length !== 1 ? 's' : ''} atribuída${assignedTasks.length !== 1 ? 's' : ''}
+                    </div>
+                  </div>
+                  <div style="display: flex; gap: var(--spacing-sm)">
+                    ${todoCount > 0 ? `<span class="status-badge to-do" style="font-size: 12px">${todoCount} To Do</span>` : ''}
+                    ${inProgressCount > 0 ? `<span class="status-badge in-progress" style="font-size: 12px">${inProgressCount} In Progress</span>` : ''}
+                    ${doneCount > 0 ? `<span class="status-badge done" style="font-size: 12px">${doneCount} Done</span>` : ''}
+                  </div>
+                </div>
+                ${assignedTasks.length > 0 ? `
+                  <div style="margin-left: 64px; margin-top: var(--spacing-md)">
+                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: var(--spacing-sm); font-weight: 600">
+                      Tarefas atribuídas:
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: var(--spacing-xs)">
+                      ${assignedTasks.slice(0, 5).map(task => `
+                        <div style="padding: var(--spacing-sm); background: var(--bg-tertiary); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center">
+                          <div style="flex: 1">
+                            <div style="font-size: 14px; color: var(--text-primary); margin-bottom: 4px">
+                              ${escapeHtml(task.title)}
+                            </div>
+                            <div style="display: flex; gap: var(--spacing-sm); font-size: 12px">
+                              <span class="status-badge ${task.status.toLowerCase().replace('_', '-')}">${getStatusLabel(task.status)}</span>
+                              ${task.priority ? `<span class="priority-badge ${task.priority.toLowerCase()}">${getPriorityLabel(task.priority)}</span>` : ''}
+                              ${task.due_date ? `<span style="color: var(--text-muted)">${formatDate(task.due_date)}</span>` : ''}
+                            </div>
+                          </div>
+                          <a href="tasks.html" class="btn btn-sm" style="margin-left: var(--spacing-md)">
+                            <i class="fas fa-external-link-alt"></i>
+                          </a>
+                        </div>
+                      `).join('')}
+                      ${assignedTasks.length > 5 ? `
+                        <div style="padding: var(--spacing-sm); text-align: center; color: var(--text-muted); font-size: 12px">
+                          E mais ${assignedTasks.length - 5} tarefa${assignedTasks.length - 5 !== 1 ? 's' : ''}...
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                ` : `
+                  <div style="margin-left: 64px; margin-top: var(--spacing-sm); font-size: 14px; color: var(--text-muted)">
+                    Nenhuma tarefa atribuída
+                  </div>
+                `}
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function showMessage(text, type = "info") {
+        const messageDiv = document.getElementById("message");
+        messageDiv.className = `message ${type}`;
+        messageDiv.textContent = text;
+        messageDiv.style.display = "block";
+        setTimeout(() => {
+          messageDiv.textContent = "";
+          messageDiv.className = "";
+          messageDiv.style.display = "none";
+        }, 5000);
+      }
+    </script>
+  </body>
+</html>
+

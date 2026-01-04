@@ -1,0 +1,101 @@
+/* ============================================
+   ANIMAÇÕES E EFEITOS DE INTERAÇÃO
+   ============================================ */
+
+/* Animação de entrada - Mais rápidas */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.8;
+        transform: scale(1.05);
+    }
+}
+
+
+/* Aplicar animações aos elementos - Mais rápidas */
+.page-content > * {
+    animation: fadeInUp 0.25s ease-out;
+}
+
+.page-content > *:nth-child(1) { animation-delay: 0.05s; }
+.page-content > *:nth-child(2) { animation-delay: 0.1s; }
+.page-content > *:nth-child(3) { animation-delay: 0.15s; }
+.page-content > *:nth-child(4) { animation-delay: 0.2s; }
+
+.card {
+    animation: fadeInUp 0.25s ease-out;
+}
+
+
+/* Modal animations */
+.modal {
+    animation: fadeIn var(--transition-normal);
+}
+
+.modal-content {
+    animation: scaleIn var(--transition-normal);
+}
+
+/* Table row animations */
+.tasks-table tbody tr {
+    animation: fadeInUp 0.3s ease-out;
+    transition: all var(--transition-fast);
+}
+
+.tasks-table tbody tr:hover {
+    transform: scale(1.01);
+    box-shadow: 0 2px 8px rgba(56, 189, 248, 0.15);
+}
+
+/* Badge pulse */
+.status-badge:not(.done):hover {
+    animation: pulse 1s infinite;
+}
+
+/* Button press effect */
+.btn:active {
+    transform: scale(0.98);
+}
+
+/* Card entrance stagger - Mais rápido */
+.card:nth-child(1) { animation-delay: 0.05s; }
+.card:nth-child(2) { animation-delay: 0.1s; }
+.card:nth-child(3) { animation-delay: 0.15s; }
+.card:nth-child(4) { animation-delay: 0.2s; }
+.card:nth-child(5) { animation-delay: 0.25s; }
+

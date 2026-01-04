@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tarefas - Task Manager</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/style-dark.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/animations.css" />
+  </head>
+  <body class="tasks-page">
+    <div class="app-container">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <i class="fas fa-tasks"></i>
+          <h1>Task Manager</h1>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" class="nav-item">
+            <i class="fas fa-chart-line"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="tasks.html" class="nav-item active">
+            <i class="fas fa-tasks"></i>
+            <span>Tasks</span>
+          </a>
+          <a href="people.html" class="nav-item">
+            <i class="fas fa-users"></i>
+            <span>People</span>
+          </a>
+          <a href="notifications.html" class="nav-item">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+          </a>
+          <a href="settings.html" class="nav-item">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <div style="font-size: 12px; color: var(--text-muted); text-align: center">
+            v1.0.0
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-content">
+        <div class="topbar">
+          <div class="topbar-left">
+            <h2 class="page-title">Tasks</h2>
+          </div>
+          <div class="topbar-right">
+            <button class="topbar-btn" id="notificationBtn" onclick="toggleNotificationModal()">
+              <i class="fas fa-bell"></i>
+              <span class="topbar-badge hidden" id="notificationBadge">0</span>
+            </button>
+            <div class="user-menu" onclick="toggleUserMenu()">
+              <div class="user-avatar-small" id="userAvatar">U</div>
+              <span class="user-email" id="userEmail" style="font-size: 14px">user@example.com</span>
+              <i class="fas fa-chevron-down" style="font-size: 12px"></i>
+            </div>
+            <div class="user-menu-dropdown" id="userMenuDropdown">
+              <a href="settings.html" class="dropdown-item">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+              </a>
+              <a href="settings.html" class="dropdown-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+              </a>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item" onclick="AuthAPI.logout(); return false;">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-content" style="max-width: 1400px; margin: 0 auto; padding: 0 24px">
+      <!-- Mensagens -->
+      <div id="message"></div>
+
+      <!-- Formulário de nova tarefa -->
+      <div class="new-task-form">
+        <h2><i class="fas fa-plus-circle"></i> Nova Tarefa</h2>
+        <form id="newTaskForm">
+          <div class="form-grid">
+            <div class="form-grid-item" style="grid-column: 1 / -1">
+              <label for="taskTitle">Título *</label>
+              <input
+                type="text"
+                id="taskTitle"
+                name="title"
+                required
+                placeholder="Digite o título da tarefa"
+              />
+            </div>
+
+            <div class="form-grid-item full-width">
+              <label for="taskDescription">Descrição</label>
+              <textarea
+                id="taskDescription"
+                name="description"
+                placeholder="Digite a descrição da tarefa (opcional)"
+              ></textarea>
+            </div>
+
+            <div class="form-grid-item">
+              <label for="taskPriority">Prioridade</label>
+              <select id="taskPriority" name="priority">
+                <option value="LOW">Baixa</option>
+                <option value="MEDIUM" selected>Média</option>
+                <option value="HIGH">Alta</option>
+                <option value="CRITICAL">Crítica</option>
+              </select>
+            </div>
+
+            <div class="form-grid-item">
+              <label for="taskDueDate">Data de Vencimento</label>
+              <input type="date" id="taskDueDate" name="due_date" />
+            </div>
+
+            <div class="form-grid-item" style="grid-column: 1 / -1">
+              <label>Atribuir a usuários</label>
+              <div id="userSelect" class="user-select"></div>
+              <select
+                id="userSelectDropdown"
+                style="margin-top: 8px; width: 100%"
+              >
+                <option value="">Selecione um usuário...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="clearTaskForm()"
+            >
+              Limpar
+            </button>
+            <button type="submit" class="btn">
+              <i class="fas fa-plus"></i> Adicionar Tarefa
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabela de tarefas -->
+      <div class="tasks-table-container">
+        <table class="tasks-table">
+          <thead>
+            <tr>
+              <th style="width: 50px">
+                <i class="fas fa-check"></i>
+              </th>
+              <th>Task Name</th>
+              <th style="width: 150px">Assigned To</th>
+              <th style="width: 120px">Status</th>
+              <th style="width: 150px">Progress</th>
+              <th style="width: 120px">Priority</th>
+              <th style="width: 130px">Due Date</th>
+              <th style="width: 100px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tasksTableBody">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 40px">
+                <div class="loading">
+                  <div class="spinner"></div>
+                  <p>Carregando tarefas...</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Modal de Notificações -->
+    <div
+      class="notification-modal"
+      id="notificationModal"
+      onclick="closeNotificationModalOnBackdrop(event)"
+    >
+      <div class="notification-modal-content" onclick="event.stopPropagation()">
+        <div class="notification-modal-header">
+          <h2><i class="fas fa-bell"></i> Notificações</h2>
+          <button class="modal-close" onclick="toggleNotificationModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="notification-modal-body" id="notificationModalBody">
+          <div class="notification-empty">Carregando notificações...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Edição -->
+    <div class="modal" id="editModal" onclick="closeEditModalOnBackdrop(event)">
+      <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <h2><i class="fas fa-edit"></i> Editar Tarefa</h2>
+          <button class="modal-close" onclick="closeEditModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="editTaskForm">
+            <input type="hidden" id="editTaskId" />
+
+            <div class="form-grid">
+              <div class="form-grid-item" style="grid-column: 1 / -1">
+                <label for="editTaskTitle">Título *</label>
+                <input type="text" id="editTaskTitle" required />
+              </div>
+
+              <div class="form-grid-item full-width">
+                <label for="editTaskDescription">Descrição</label>
+                <textarea id="editTaskDescription"></textarea>
+              </div>
+
+              <div class="form-grid-item">
+                <label for="editTaskStatus">Status</label>
+                <select id="editTaskStatus">
+                  <option value="TO_DO">To Do</option>
+                  <option value="IN_PROGRESS">In Progress</option>
+                  <option value="DONE">Done</option>
+                </select>
+              </div>
+
+              <div class="form-grid-item">
+                <label for="editTaskProgress">Progresso (%)</label>
+                <input
+                  type="number"
+                  id="editTaskProgress"
+                  min="0"
+                  max="100"
+                  value="0"
+                />
+              </div>
+
+              <div class="form-grid-item">
+                <label for="editTaskPriority">Prioridade</label>
+                <select id="editTaskPriority">
+                  <option value="LOW">Baixa</option>
+                  <option value="MEDIUM">Média</option>
+                  <option value="HIGH">Alta</option>
+                  <option value="CRITICAL">Crítica</option>
+                </select>
+              </div>
+
+              <div class="form-grid-item">
+                <label for="editTaskDueDate">Data de Vencimento</label>
+                <input type="date" id="editTaskDueDate" />
+              </div>
+            </div>
+
+            <div class="form-actions" style="margin-top: 20px">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                onclick="closeEditModal()"
+              >
+                Cancelar
+              </button>
+              <button type="submit" class="btn">
+                <i class="fas fa-save"></i> Salvar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+      // Estado global
+      let tasks = [];
+      let users = [];
+      let notifications = [];
+      let selectedUsers = [];
+      let currentEditingTask = null;
+
+      // Verifica autenticação
+      if (!requireAuth()) {
+        // Redirecionamento será feito pela função requireAuth
+      }
+
+      // ============================================
+      // FUNÇÕES UTILITÁRIAS
+      // ============================================
+
+      function escapeHtml(text) {
+        if (!text) return "";
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function getInitials(email) {
+        if (!email) return "?";
+        const parts = email.split("@")[0].split(/[._-]/);
+        if (parts.length >= 2) {
+          return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+        return email.substring(0, 2).toUpperCase();
+      }
+
+      function formatDate(dateString) {
+        if (!dateString) return "-";
+        const date = new Date(dateString);
+        return date.toLocaleDateString("pt-BR");
+      }
+
+      function formatDateShort(dateString) {
+        if (!dateString) return "-";
+        const date = new Date(dateString);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const taskDate = new Date(date);
+        taskDate.setHours(0, 0, 0, 0);
+
+        const diff = taskDate - today;
+        const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+
+        if (days < 0)
+          return `<span class="due-date overdue">${date.toLocaleDateString(
+            "pt-BR"
+          )}</span>`;
+        if (days === 0) return `<span class="due-date today">Hoje</span>`;
+        if (days === 1) return `<span class="due-date today">Amanhã</span>`;
+        return `<span class="due-date">${date.toLocaleDateString(
+          "pt-BR"
+        )}</span>`;
+      }
+
+      function getStatusLabel(status) {
+        const labels = {
+          TO_DO: "To Do",
+          IN_PROGRESS: "In Progress",
+          DONE: "Done",
+        };
+        return labels[status] || status;
+      }
+
+      function getPriorityLabel(priority) {
+        const labels = {
+          LOW: "Baixa",
+          MEDIUM: "Média",
+          HIGH: "Alta",
+          CRITICAL: "Crítica",
+        };
+        return labels[priority] || priority;
+      }
+
+      // ============================================
+      // RENDERIZAÇÃO
+      // ============================================
+
+      function renderTasks() {
+        const tbody = document.getElementById("tasksTableBody");
+
+        if (tasks.length === 0) {
+          tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 60px;">
+                            <div class="empty-state">
+                                <h3><i class="fas fa-inbox"></i> Nenhuma tarefa encontrada</h3>
+                                <p>Comece criando sua primeira tarefa acima!</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+          return;
+        }
+
+        tbody.innerHTML = tasks
+          .map((task) => {
+            const isDone = task.status === "DONE";
+            const assignedUsers = task.assigned_user_ids || [];
+            const assignedUsersData = assignedUsers
+              .map((id) => users.find((u) => u.id === id))
+              .filter((u) => u);
+
+            return `
+                    <tr>
+                        <td>
+                            <input type="checkbox" class="task-checkbox" ${
+                              isDone ? "checked" : ""
+                            } 
+                                   onchange="toggleTaskStatus(${
+                                     task.id
+                                   }, this.checked)">
+                        </td>
+                        <td>
+                            <div class="task-name">${escapeHtml(
+                              task.title
+                            )}</div>
+                            ${
+                              task.description
+                                ? `<div class="task-description">${escapeHtml(
+                                    task.description
+                                  )}</div>`
+                                : ""
+                            }
+                        </td>
+                        <td>
+                            <div class="assigned-users">
+                                ${
+                                  assignedUsersData.length > 0
+                                    ? assignedUsersData
+                                        .map(
+                                          (user, idx) => `
+                                        <div class="user-avatar ${
+                                          idx > 0 ? "multiple" : ""
+                                        }" title="${escapeHtml(user.email)}">
+                                            ${getInitials(user.email)}
+                                        </div>
+                                    `
+                                        )
+                                        .join("")
+                                    : '<span style="color: var(--text-muted); font-size: 12px;">Não atribuído</span>'
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge ${task.status
+                              .toLowerCase()
+                              .replace("_", "-")}">
+                                ${getStatusLabel(task.status)}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${
+                                      task.progress || 0
+                                    }%"></div>
+                                </div>
+                                <span class="progress-text">${
+                                  task.progress || 0
+                                }%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="priority-badge ${
+                              task.priority
+                                ? task.priority.toLowerCase()
+                                : "medium"
+                            }">
+                                ${getPriorityLabel(task.priority || "MEDIUM")}
+                            </span>
+                        </td>
+                        <td>
+                            ${formatDateShort(task.due_date)}
+                        </td>
+                        <td>
+                            <div class="task-actions">
+                                <button class="btn-icon" onclick="window.location.href='task-details.html?id=${task.id}'" title="Ver Detalhes">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-icon" onclick="openEditModal(${
+                                  task.id
+                                })" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-icon danger" onclick="deleteTask(${
+                                  task.id
+                                })" title="Excluir">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+          })
+          .join("");
+      }
+
+      function renderUsersSelect() {
+        const select = document.getElementById("userSelectDropdown");
+        select.innerHTML =
+          '<option value="">Selecione um usuário...</option>' +
+          users
+            .map((user) => `<option value="${user.id}">${user.email}</option>`)
+            .join("");
+      }
+
+      function renderSelectedUsers() {
+        const container = document.getElementById("userSelect");
+        if (selectedUsers.length === 0) {
+          container.innerHTML =
+            '<span style="color: var(--text-muted); font-size: 12px;">Nenhum usuário selecionado</span>';
+          return;
+        }
+        container.innerHTML = selectedUsers
+          .map((userId) => {
+            const user = users.find((u) => u.id === userId);
+            if (!user) return "";
+            return `
+                    <div class="user-select-item">
+                        <span>${getInitials(user.email)}</span>
+                        <span class="remove" onclick="removeSelectedUser(${userId})">
+                            <i class="fas fa-times"></i>
+                        </span>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      function renderNotifications() {
+        const container = document.getElementById("notificationModalBody");
+        if (notifications.length === 0) {
+          container.innerHTML =
+            '<div class="notification-empty">Nenhuma notificação</div>';
+          return;
+        }
+        container.innerHTML = notifications
+          .map(
+            (notif) => `
+                <div class="notification-item ${
+                  notif.read ? "read" : ""
+                }" onclick="markNotificationRead(${notif.id})">
+                    <div class="notification-item-content">${escapeHtml(
+                      notif.message
+                    )}</div>
+                    <div class="notification-item-time">${formatDate(
+                      notif.created_at
+                    )}</div>
+                </div>
+            `
+          )
+          .join("");
+      }
+
+      // ============================================
+      // CARREGAMENTO DE DADOS
+      // ============================================
+
+      async function loadTasks() {
+        try {
+          tasks = await TaskAPI.getAll();
+          renderTasks();
+        } catch (error) {
+          showMessage("Erro ao carregar tarefas: " + error.message, "error");
+          if (
+            error.message.includes("401") ||
+            error.message.includes("Token")
+          ) {
+            setTimeout(() => AuthAPI.logout(), 2000);
+          }
+        }
+      }
+
+      async function loadUsers() {
+        try {
+          users = await UserAPI.getAll();
+          renderUsersSelect();
+        } catch (error) {
+          console.error("Erro ao carregar usuários:", error);
+        }
+      }
+
+      async function loadNotifications() {
+        try {
+          notifications = await NotificationAPI.getAll();
+          renderNotifications();
+          await updateNotificationBadge();
+        } catch (error) {
+          console.error("Erro ao carregar notificações:", error);
+        }
+      }
+
+      async function updateNotificationBadge() {
+        try {
+          const count = await NotificationAPI.getUnreadCount();
+          const badge = document.getElementById("notificationBadge");
+          if (count > 0) {
+            badge.textContent = count > 99 ? "99+" : count;
+            badge.classList.remove("hidden");
+          } else {
+            badge.classList.add("hidden");
+          }
+        } catch (error) {
+          console.error("Erro ao atualizar badge:", error);
+        }
+      }
+
+      // ============================================
+      // FORMULÁRIOS
+      // ============================================
+
+      document
+        .getElementById("userSelectDropdown")
+        .addEventListener("change", function (e) {
+          const userId = parseInt(e.target.value);
+          if (userId && !selectedUsers.includes(userId)) {
+            selectedUsers.push(userId);
+            renderSelectedUsers();
+            e.target.value = "";
+          }
+        });
+
+      function removeSelectedUser(userId) {
+        selectedUsers = selectedUsers.filter((id) => id !== userId);
+        renderSelectedUsers();
+      }
+
+      function clearTaskForm() {
+        document.getElementById("newTaskForm").reset();
+        selectedUsers = [];
+        renderSelectedUsers();
+      }
+
+      document
+        .getElementById("newTaskForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const submitBtn = e.target.querySelector('button[type="submit"]');
+          submitBtn.disabled = true;
+          submitBtn.innerHTML =
+            '<i class="fas fa-spinner fa-spin"></i> Adicionando...';
+
+          try {
+            const taskData = {
+              title: document.getElementById("taskTitle").value.trim(),
+              description: document
+                .getElementById("taskDescription")
+                .value.trim(),
+              priority: document.getElementById("taskPriority").value,
+              due_date: document.getElementById("taskDueDate").value || null,
+              assigned_user_ids: selectedUsers,
+            };
+
+            if (!taskData.title) {
+              showMessage("O título é obrigatório", "error");
+              return;
+            }
+
+            await TaskAPI.create(taskData);
+            clearTaskForm();
+            await loadTasks();
+            await loadNotifications();
+            showMessage("Tarefa criada com sucesso!", "success");
+          } catch (error) {
+            showMessage("Erro ao criar tarefa: " + error.message, "error");
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML =
+              '<i class="fas fa-plus"></i> Adicionar Tarefa';
+          }
+        });
+
+      // ============================================
+      // AÇÕES DE TAREFAS
+      // ============================================
+
+      async function toggleTaskStatus(taskId, checked) {
+        try {
+          await TaskAPI.update(taskId, {
+            status: checked ? "DONE" : "TO_DO",
+            progress: checked ? 100 : 0,
+          });
+          await loadTasks();
+        } catch (error) {
+          showMessage("Erro ao atualizar tarefa: " + error.message, "error");
+          await loadTasks(); // Recarrega para reverter visual
+        }
+      }
+
+      function openEditModal(taskId) {
+        const task = tasks.find((t) => t.id === taskId);
+        if (!task) return;
+
+        currentEditingTask = task;
+        document.getElementById("editTaskId").value = task.id;
+        document.getElementById("editTaskTitle").value = task.title;
+        document.getElementById("editTaskDescription").value =
+          task.description || "";
+        document.getElementById("editTaskStatus").value = task.status;
+        document.getElementById("editTaskProgress").value = task.progress || 0;
+        document.getElementById("editTaskPriority").value =
+          task.priority || "MEDIUM";
+        document.getElementById("editTaskDueDate").value = task.due_date || "";
+
+        document.getElementById("editModal").classList.add("active");
+      }
+
+      function closeEditModal() {
+        document.getElementById("editModal").classList.remove("active");
+        currentEditingTask = null;
+      }
+
+      function closeEditModalOnBackdrop(event) {
+        if (event.target.id === "editModal") {
+          closeEditModal();
+        }
+      }
+
+      document
+        .getElementById("editTaskForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const submitBtn = e.target.querySelector('button[type="submit"]');
+          submitBtn.disabled = true;
+          submitBtn.innerHTML =
+            '<i class="fas fa-spinner fa-spin"></i> Salvando...';
+
+          try {
+            const taskId = parseInt(
+              document.getElementById("editTaskId").value
+            );
+            const updates = {
+              title: document.getElementById("editTaskTitle").value.trim(),
+              description: document
+                .getElementById("editTaskDescription")
+                .value.trim(),
+              status: document.getElementById("editTaskStatus").value,
+              progress: parseInt(
+                document.getElementById("editTaskProgress").value
+              ),
+              priority: document.getElementById("editTaskPriority").value,
+              due_date:
+                document.getElementById("editTaskDueDate").value || null,
+            };
+
+            await TaskAPI.update(taskId, updates);
+            await loadTasks();
+            closeEditModal();
+            showMessage("Tarefa atualizada com sucesso!", "success");
+          } catch (error) {
+            showMessage("Erro ao atualizar tarefa: " + error.message, "error");
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-save"></i> Salvar';
+          }
+        });
+
+      async function deleteTask(taskId) {
+        if (!confirm("Tem certeza que deseja excluir esta tarefa?")) return;
+
+        try {
+          await TaskAPI.delete(taskId);
+          await loadTasks();
+          showMessage("Tarefa excluída com sucesso!", "success");
+        } catch (error) {
+          showMessage("Erro ao excluir tarefa: " + error.message, "error");
+        }
+      }
+
+      // ============================================
+      // NAVEGAÇÃO E MENU
+      // ============================================
+
+      function toggleUserMenu() {
+        const dropdown = document.getElementById("userMenuDropdown");
+        dropdown.classList.toggle("active");
+      }
+
+      // Fecha dropdown ao clicar fora
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".user-menu")) {
+          const dropdown = document.getElementById("userMenuDropdown");
+          if (dropdown) dropdown.classList.remove("active");
+        }
+      });
+
+      // ============================================
+      // NOTIFICAÇÕES
+      // ============================================
+
+      function toggleNotificationModal() {
+        const modal = document.getElementById("notificationModal");
+        modal.classList.toggle("active");
+        if (modal.classList.contains("active")) {
+          loadNotifications();
+        }
+      }
+
+      function closeNotificationModalOnBackdrop(event) {
+        if (event.target.id === "notificationModal") {
+          toggleNotificationModal();
+        }
+      }
+
+      async function markNotificationRead(notificationId) {
+        try {
+          await NotificationAPI.markAsRead(notificationId);
+          await loadNotifications();
+          await updateNotificationBadge();
+        } catch (error) {
+          showMessage("Erro ao marcar notificação: " + error.message, "error");
+        }
+      }
+
+      // ============================================
+      // MENSAGENS
+      // ============================================
+
+      function showMessage(text, type = "info") {
+        const messageDiv = document.getElementById("message");
+        messageDiv.className = `message ${type}`;
+        messageDiv.textContent = text;
+        messageDiv.style.display = "block";
+        setTimeout(() => {
+          messageDiv.textContent = "";
+          messageDiv.className = "";
+          messageDiv.style.display = "none";
+        }, 5000);
+      }
+
+      // ============================================
+      // INICIALIZAÇÃO
+      // ============================================
+
+      async function init() {
+        await Promise.all([loadTasks(), loadUsers(), loadNotifications()]);
+
+        // Atualiza badge de notificações a cada 30 segundos
+        setInterval(updateNotificationBadge, 30000);
+      }
+
+      init();
+    </script>
+  </body>
+</html>

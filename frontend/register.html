@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cadastro - Task Manager</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/style-dark.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/animations.css" />
+    <style>
+      .register-page {
+        min-height: 100vh;
+        background: var(--bg-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--spacing-lg);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .register-page::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle,
+          rgba(249, 115, 22, 0.1) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+
+      .register-page::after {
+        content: '';
+        position: absolute;
+        bottom: -50%;
+        left: -50%;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle,
+          rgba(168, 85, 247, 0.1) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+
+      .register-container {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 420px;
+      }
+
+      .register-box {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: var(--spacing-xl);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      .register-header {
+        text-align: center;
+        margin-bottom: var(--spacing-xl);
+      }
+
+      .register-logo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        border-radius: var(--radius-lg);
+        margin-bottom: var(--spacing-md);
+        box-shadow: 0 4px 16px rgba(249, 115, 22, 0.3);
+      }
+
+      .register-logo i {
+        font-size: 32px;
+        color: white;
+      }
+
+      .register-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: var(--spacing-xs);
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .register-subtitle {
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      .register-form .form-group {
+        margin-bottom: var(--spacing-md);
+      }
+
+      .register-form label {
+        display: block;
+        margin-bottom: var(--spacing-sm);
+        color: var(--text-secondary);
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .register-form input {
+        width: 100%;
+        padding: 12px 16px;
+        background: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        color: var(--text-primary);
+        font-size: 14px;
+        transition: all 0.2s;
+      }
+
+      .register-form input:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+      }
+
+      .register-form input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .register-form .btn-register {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: white;
+        border: none;
+        border-radius: var(--radius-md);
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: var(--spacing-md);
+        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+      }
+
+      .register-form .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+      }
+
+      .register-form .btn-register:active {
+        transform: translateY(0);
+      }
+
+      .register-form .btn-register:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .register-footer {
+        text-align: center;
+        margin-top: var(--spacing-lg);
+        padding-top: var(--spacing-lg);
+        border-top: 1px solid var(--border-color);
+      }
+
+      .register-footer-text {
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      .register-footer-link {
+        color: var(--accent-primary);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s;
+      }
+
+      .register-footer-link:hover {
+        color: var(--accent-secondary);
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="register-page">
+      <div class="register-container">
+        <div class="register-box">
+          <div class="register-header">
+            <div class="register-logo">
+              <i class="fas fa-tasks"></i>
+            </div>
+            <h1>Task Manager</h1>
+            <p class="register-subtitle">Crie sua conta</p>
+          </div>
+
+          <div id="message"></div>
+
+          <form id="registerForm" class="register-form">
+            <div class="form-group">
+              <label for="email">
+                <i class="fas fa-envelope" style="margin-right: 8px"></i>Email
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                autocomplete="email"
+                placeholder="seu@email.com"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="password">
+                <i class="fas fa-lock" style="margin-right: 8px"></i>Senha (mínimo 6 caracteres)
+              </label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                autocomplete="new-password"
+                minlength="6"
+                placeholder="••••••••"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="confirmPassword">
+                <i class="fas fa-lock" style="margin-right: 8px"></i>Confirmar Senha
+              </label>
+              <input
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                required
+                autocomplete="new-password"
+                minlength="6"
+                placeholder="••••••••"
+              />
+            </div>
+
+            <button type="submit" class="btn-register">
+              <i class="fas fa-user-plus" style="margin-right: 8px"></i>Cadastrar
+            </button>
+          </form>
+
+          <div class="register-footer">
+            <p class="register-footer-text">
+              Já tem uma conta?
+              <a href="login.html" class="register-footer-link">Faça login</a>
+            </p>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+      // Verifica se já está autenticado
+      redirectIfAuthenticated();
+
+      // Manipula o formulário de cadastro
+      document
+        .getElementById("registerForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const messageDiv = document.getElementById("message");
+          messageDiv.innerHTML = "";
+          messageDiv.className = "message";
+
+          const email = document.getElementById("email").value;
+          const password = document.getElementById("password").value;
+          const confirmPassword =
+            document.getElementById("confirmPassword").value;
+          const submitButton = e.target.querySelector('button[type="submit"]');
+
+          // Validação de senha
+          if (password.length < 6) {
+            messageDiv.className = "message error";
+            messageDiv.textContent = "A senha deve ter no mínimo 6 caracteres.";
+            return;
+          }
+
+          if (password !== confirmPassword) {
+            messageDiv.className = "message error";
+            messageDiv.textContent = "As senhas não coincidem.";
+            return;
+          }
+
+          // Desabilita o botão durante a requisição
+          submitButton.disabled = true;
+          submitButton.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right: 8px"></i>Cadastrando...';
+
+          try {
+            // #region agent log
+            fetch(
+              "http://127.0.0.1:7242/ingest/7d8bc577-ca75-46a4-b2be-f299588ef68d",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  location: "register.html:75",
+                  message: "form submit calling register",
+                  data: { email },
+                  timestamp: Date.now(),
+                  sessionId: "debug-session",
+                  runId: "run1",
+                  hypothesisId: "B",
+                }),
+              }
+            ).catch(() => {});
+            // #endregion
+            await AuthAPI.register(email, password);
+
+            // #region agent log
+            fetch(
+              "http://127.0.0.1:7242/ingest/7d8bc577-ca75-46a4-b2be-f299588ef68d",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  location: "register.html:79",
+                  message: "register completed successfully",
+                  data: { email },
+                  timestamp: Date.now(),
+                  sessionId: "debug-session",
+                  runId: "run1",
+                  hypothesisId: "B",
+                }),
+              }
+            ).catch(() => {});
+            // #endregion
+
+            // Cadastro bem-sucedido, mostra mensagem e redireciona
+            messageDiv.className = "message success";
+            messageDiv.textContent =
+              "Cadastro realizado com sucesso! Redirecionando...";
+
+            // Aguarda um pouco e redireciona para login
+            setTimeout(() => {
+              window.location.href = "login.html";
+            }, 2000);
+          } catch (error) {
+            // #region agent log
+            fetch(
+              "http://127.0.0.1:7242/ingest/7d8bc577-ca75-46a4-b2be-f299588ef68d",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  location: "register.html:92",
+                  message: "register catch error",
+                  data: { error: error.message, errorType: error.name },
+                  timestamp: Date.now(),
+                  sessionId: "debug-session",
+                  runId: "run1",
+                  hypothesisId: "B",
+                }),
+              }
+            ).catch(() => {});
+            // #endregion
+            // Mostra mensagem de erro
+            messageDiv.className = "message error";
+            messageDiv.textContent =
+              error.message || "Erro ao cadastrar. Tente novamente.";
+          } finally {
+            submitButton.disabled = false;
+            submitButton.innerHTML = '<i class="fas fa-user-plus" style="margin-right: 8px"></i>Cadastrar';
+          }
+        });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Details - Task Manager</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/style-dark.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/animations.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <i class="fas fa-tasks"></i>
+          <h1>Task Manager</h1>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" class="nav-item">
+            <i class="fas fa-chart-line"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="tasks.html" class="nav-item active">
+            <i class="fas fa-tasks"></i>
+            <span>Tasks</span>
+          </a>
+          <a href="people.html" class="nav-item">
+            <i class="fas fa-users"></i>
+            <span>People</span>
+          </a>
+          <a href="notifications.html" class="nav-item">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+          </a>
+          <a href="settings.html" class="nav-item">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <div style="font-size: 12px; color: var(--text-muted); text-align: center">
+            v1.0.0
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-content">
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="btn btn-sm btn-secondary" onclick="window.location.href='tasks.html'" style="margin-right: var(--spacing-md)">
+              <i class="fas fa-arrow-left"></i> Voltar
+            </button>
+            <h2 class="page-title">Task Details</h2>
+          </div>
+          <div class="topbar-right">
+            <button class="topbar-btn" id="notificationBtn" onclick="window.location.href='notifications.html'">
+              <i class="fas fa-bell"></i>
+              <span class="topbar-badge hidden" id="notificationBadge">0</span>
+            </button>
+            <div class="user-menu" onclick="toggleUserMenu()">
+              <div class="user-avatar-small" id="userAvatar">U</div>
+              <span class="user-email" id="userEmail" style="font-size: 14px">user@example.com</span>
+              <i class="fas fa-chevron-down" style="font-size: 12px"></i>
+            </div>
+            <div class="user-menu-dropdown" id="userMenuDropdown">
+              <a href="settings.html" class="dropdown-item">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+              </a>
+              <a href="settings.html" class="dropdown-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+              </a>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item" onclick="AuthAPI.logout(); return false;">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-content">
+          <div id="message"></div>
+
+          <!-- Loading State -->
+          <div id="loadingState" style="text-align: center; padding: var(--spacing-xl)">
+            <div class="spinner" style="margin: 0 auto 20px"></div>
+            <p style="color: var(--text-muted)">Carregando detalhes da task...</p>
+          </div>
+
+          <!-- Task Details -->
+          <div id="taskDetails" style="display: none">
+            <!-- Task Header -->
+            <div class="card" style="margin-bottom: var(--spacing-lg)">
+              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center">
+                <div style="flex: 1; margin-right: var(--spacing-lg)">
+                  <h3 class="card-title" id="taskTitle" style="margin-bottom: var(--spacing-sm)"></h3>
+                  <div style="display: flex; gap: var(--spacing-md); align-items: center; flex-wrap: wrap">
+                    <span class="status-badge" id="taskStatusBadge"></span>
+                    <span class="priority-badge" id="taskPriorityBadge"></span>
+                    <span style="color: var(--text-secondary); font-size: 14px" id="taskDueDate"></span>
+                  </div>
+                </div>
+                <div style="display: flex; gap: var(--spacing-sm); flex-shrink: 0">
+                  <button class="btn btn-sm btn-secondary" onclick="openEditTaskModal()">
+                    <i class="fas fa-edit"></i> Editar
+                  </button>
+                  <button class="btn btn-sm danger" onclick="handleDeleteTask()">
+                    <i class="fas fa-trash"></i> Excluir
+                  </button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div style="margin-bottom: var(--spacing-xl)">
+                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: var(--spacing-sm)">Descrição</div>
+                  <div id="taskDescription" style="color: var(--text-primary); line-height: 1.6"></div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-lg)">
+                  <div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: var(--spacing-sm)">Progresso</div>
+                    <div class="progress-container">
+                      <div class="progress-bar">
+                        <div class="progress-fill" id="taskProgressBar" style="width: 0%"></div>
+                      </div>
+                      <span class="progress-text" id="taskProgressText">0%</span>
+                    </div>
+                  </div>
+                  <div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: var(--spacing-sm)">Atribuído a</div>
+                    <div id="taskAssignedUsers" style="display: flex; gap: var(--spacing-sm); flex-wrap: wrap"></div>
+                  </div>
+                  <div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: var(--spacing-sm)">Criado em</div>
+                    <div id="taskCreatedAt" style="color: var(--text-primary)"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subtasks Section -->
+            <div class="card">
+              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center">
+                <h3 class="card-title">
+                  <i class="fas fa-list-ul"></i> Subtasks
+                </h3>
+                <button class="btn btn-sm" onclick="openAddSubtaskModal()" style="margin-left: var(--spacing-lg)">
+                  <i class="fas fa-plus"></i> Nova Subtask
+                </button>
+              </div>
+              <div class="card-body" style="padding: 0">
+                <div id="subtasksList">
+                  <div style="padding: var(--spacing-xl); text-align: center; color: var(--text-muted)">
+                    <div class="spinner" style="margin: 0 auto 20px"></div>
+                    <p>Carregando subtasks...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal para adicionar/editar subtask -->
+    <div class="modal" id="subtaskModal" onclick="closeSubtaskModalOnBackdrop(event)">
+      <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <h2><i class="fas fa-list-ul"></i> <span id="subtaskModalTitle">Nova Subtask</span></h2>
+          <button class="modal-close" onclick="closeSubtaskModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="subtaskForm">
+            <input type="hidden" id="subtaskId" />
+            <div class="form-group">
+              <label for="subtaskTitle">Título *</label>
+              <input type="text" id="subtaskTitle" required placeholder="Digite o título da subtask" />
+            </div>
+            <div class="form-group">
+              <label for="subtaskDescription">Descrição</label>
+              <textarea id="subtaskDescription" rows="3" placeholder="Digite a descrição (opcional)"></textarea>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md)">
+              <div class="form-group">
+                <label for="subtaskPriority">Prioridade</label>
+                <select id="subtaskPriority">
+                  <option value="LOW">Baixa</option>
+                  <option value="MEDIUM" selected>Média</option>
+                  <option value="HIGH">Alta</option>
+                  <option value="CRITICAL">Crítica</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="subtaskDueDate">Data de Vencimento</label>
+                <input type="date" id="subtaskDueDate" />
+              </div>
+            </div>
+            <div class="form-actions" style="margin-top: var(--spacing-lg)">
+              <button type="button" class="btn btn-secondary" onclick="closeSubtaskModal()">
+                Cancelar
+              </button>
+              <button type="submit" class="btn">
+                <i class="fas fa-save"></i> Salvar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+      let currentTask = null;
+      let subtasks = [];
+      let users = [];
+      let currentTaskId = null;
+      let currentEditingSubtask = null;
+
+      // Verifica autenticação
+      if (!requireAuth()) {
+        // Redirecionamento será feito pela função requireAuth
+      } else {
+        document.addEventListener('DOMContentLoaded', () => {
+          updateUserInfo();
+          const urlParams = new URLSearchParams(window.location.search);
+          currentTaskId = parseInt(urlParams.get('id'));
+          if (!currentTaskId) {
+            showMessage('ID da task não fornecido', 'error');
+            setTimeout(() => window.location.href = 'tasks.html', 2000);
+            return;
+          }
+          Promise.all([loadTask(), loadSubtasks(), loadUsers()]).then(() => {
+            updateNotificationBadge();
+            setInterval(updateNotificationBadge, 30000);
+          });
+        });
+      }
+
+      function updateUserInfo() {
+        const userEmail = localStorage.getItem('user_email') || 'user@example.com';
+        const userInitials = userEmail ? userEmail.substring(0, 2).toUpperCase() : 'U';
+        document.getElementById('userEmail').textContent = userEmail;
+        document.getElementById('userAvatar').textContent = userInitials;
+      }
+
+      function escapeHtml(text) {
+        if (!text) return "";
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function getInitials(email) {
+        if (!email) return "?";
+        const parts = email.split("@")[0].split(/[._-]/);
+        if (parts.length >= 2) {
+          return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+        return email.substring(0, 2).toUpperCase();
+      }
+
+      function formatDate(dateString) {
+        if (!dateString) return "-";
+        const date = new Date(dateString);
+        return date.toLocaleDateString("pt-BR", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+
+      function getStatusLabel(status) {
+        const labels = {
+          TO_DO: "To Do",
+          IN_PROGRESS: "In Progress",
+          DONE: "Done",
+        };
+        return labels[status] || status;
+      }
+
+      function getPriorityLabel(priority) {
+        const labels = {
+          LOW: "Baixa",
+          MEDIUM: "Média",
+          HIGH: "Alta",
+          CRITICAL: "Crítica",
+        };
+        return labels[priority] || priority;
+      }
+
+      async function loadTask() {
+        try {
+          const tasks = await TaskAPI.getAll();
+          currentTask = tasks.find(t => t.id === currentTaskId);
+          if (!currentTask) {
+            showMessage('Task não encontrada', 'error');
+            setTimeout(() => window.location.href = 'tasks.html', 2000);
+            return;
+          }
+          renderTask();
+        } catch (error) {
+          showMessage('Erro ao carregar task: ' + error.message, 'error');
+          if (error.message.includes("401") || error.message.includes("Token")) {
+            setTimeout(() => AuthAPI.logout(), 2000);
+          }
+        }
+      }
+
+      async function loadSubtasks() {
+        try {
+          subtasks = await SubtaskAPI.getAll(currentTaskId);
+          renderSubtasks();
+        } catch (error) {
+          showMessage('Erro ao carregar subtasks: ' + error.message, 'error');
+        }
+      }
+
+      async function loadUsers() {
+        try {
+          users = await UserAPI.getAll();
+        } catch (error) {
+          console.error('Erro ao carregar usuários:', error);
+        }
+      }
+
+      function renderTask() {
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('taskDetails').style.display = 'block';
+
+        document.getElementById('taskTitle').textContent = currentTask.title;
+        document.getElementById('taskDescription').textContent = currentTask.description || 'Sem descrição';
+        document.getElementById('taskProgressBar').style.width = (currentTask.progress || 0) + '%';
+        document.getElementById('taskProgressText').textContent = (currentTask.progress || 0) + '%';
+        document.getElementById('taskCreatedAt').textContent = formatDate(currentTask.created_at);
+
+        // Status badge
+        const statusBadge = document.getElementById('taskStatusBadge');
+        statusBadge.className = `status-badge ${currentTask.status.toLowerCase().replace('_', '-')}`;
+        statusBadge.textContent = getStatusLabel(currentTask.status);
+
+        // Priority badge
+        const priorityBadge = document.getElementById('taskPriorityBadge');
+        priorityBadge.className = `priority-badge ${(currentTask.priority || 'MEDIUM').toLowerCase()}`;
+        priorityBadge.textContent = getPriorityLabel(currentTask.priority || 'MEDIUM');
+
+        // Due date
+        if (currentTask.due_date) {
+          document.getElementById('taskDueDate').innerHTML = `<i class="fas fa-calendar"></i> ${formatDate(currentTask.due_date)}`;
+        } else {
+          document.getElementById('taskDueDate').innerHTML = '<span style="color: var(--text-muted)">Sem data de vencimento</span>';
+        }
+
+        // Assigned users
+        const assignedContainer = document.getElementById('taskAssignedUsers');
+        const assignedIds = currentTask.assigned_user_ids || [];
+        if (assignedIds.length > 0) {
+          assignedContainer.innerHTML = assignedIds
+            .map(id => {
+              const user = users.find(u => u.id === id);
+              if (!user) return '';
+              return `<div class="user-avatar" title="${escapeHtml(user.email)}">${getInitials(user.email)}</div>`;
+            })
+            .join('');
+        } else {
+          assignedContainer.innerHTML = '<span style="color: var(--text-muted); font-size: 14px">Não atribuído</span>';
+        }
+      }
+
+      function renderSubtasks() {
+        const container = document.getElementById('subtasksList');
+        
+        if (subtasks.length === 0) {
+          container.innerHTML = `
+            <div style="padding: var(--spacing-xl); text-align: center; color: var(--text-muted)">
+              <i class="fas fa-list-ul" style="font-size: 48px; margin-bottom: var(--spacing-md); opacity: 0.5"></i>
+              <p>Nenhuma subtask criada ainda</p>
+              <button class="btn btn-sm" onclick="openAddSubtaskModal()" style="margin-top: var(--spacing-md)">
+                <i class="fas fa-plus"></i> Criar primeira subtask
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = subtasks.map(subtask => {
+          const isDone = subtask.status === 'DONE';
+          return `
+            <div style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-color); transition: background 0.2s"
+                 onmouseover="this.style.background='var(--bg-hover)'"
+                 onmouseout="this.style.background='transparent'">
+              <div style="display: flex; align-items: center; gap: var(--spacing-md)">
+                <input type="checkbox" ${isDone ? 'checked' : ''} 
+                       onchange="toggleSubtaskStatus(${subtask.id}, this.checked)"
+                       style="cursor: pointer">
+                <div style="flex: 1">
+                  <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 4px; ${isDone ? 'text-decoration: line-through; opacity: 0.6' : ''}">
+                    ${escapeHtml(subtask.title)}
+                  </div>
+                  ${subtask.description ? `<div style="font-size: 14px; color: var(--text-secondary); margin-bottom: var(--spacing-xs)">${escapeHtml(subtask.description)}</div>` : ''}
+                  <div style="display: flex; gap: var(--spacing-sm); align-items: center; flex-wrap: wrap">
+                    <span class="status-badge ${subtask.status.toLowerCase().replace('_', '-')}" style="font-size: 11px">
+                      ${getStatusLabel(subtask.status)}
+                    </span>
+                    <span class="priority-badge ${subtask.priority.toLowerCase()}" style="font-size: 11px">
+                      ${getPriorityLabel(subtask.priority)}
+                    </span>
+                    ${subtask.due_date ? `<span style="font-size: 12px; color: var(--text-muted)"><i class="fas fa-calendar"></i> ${formatDate(subtask.due_date)}</span>` : ''}
+                  </div>
+                </div>
+                <div style="display: flex; gap: var(--spacing-xs)">
+                  <button class="btn-icon" onclick="openEditSubtaskModal(${subtask.id})" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="btn-icon danger" onclick="deleteSubtask(${subtask.id})" title="Excluir">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openAddSubtaskModal() {
+        currentEditingSubtask = null;
+        document.getElementById('subtaskModalTitle').textContent = 'Nova Subtask';
+        document.getElementById('subtaskForm').reset();
+        document.getElementById('subtaskId').value = '';
+        document.getElementById('subtaskModal').classList.add('active');
+      }
+
+      function openEditSubtaskModal(subtaskId) {
+        const subtask = subtasks.find(s => s.id === subtaskId);
+        if (!subtask) return;
+        
+        currentEditingSubtask = subtask;
+        document.getElementById('subtaskModalTitle').textContent = 'Editar Subtask';
+        document.getElementById('subtaskId').value = subtask.id;
+        document.getElementById('subtaskTitle').value = subtask.title;
+        document.getElementById('subtaskDescription').value = subtask.description || '';
+        document.getElementById('subtaskPriority').value = subtask.priority || 'MEDIUM';
+        document.getElementById('subtaskDueDate').value = subtask.due_date || '';
+        document.getElementById('subtaskModal').classList.add('active');
+      }
+
+      function closeSubtaskModal() {
+        document.getElementById('subtaskModal').classList.remove('active');
+        currentEditingSubtask = null;
+      }
+
+      function closeSubtaskModalOnBackdrop(event) {
+        if (event.target.id === 'subtaskModal') {
+          closeSubtaskModal();
+        }
+      }
+
+      document.getElementById('subtaskForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
+
+        try {
+          const subtaskData = {
+            title: document.getElementById('subtaskTitle').value.trim(),
+            description: document.getElementById('subtaskDescription').value.trim(),
+            priority: document.getElementById('subtaskPriority').value,
+            due_date: document.getElementById('subtaskDueDate').value || null
+          };
+
+          if (currentEditingSubtask) {
+            await SubtaskAPI.update(currentTaskId, currentEditingSubtask.id, subtaskData);
+            showMessage('Subtask atualizada com sucesso!', 'success');
+          } else {
+            await SubtaskAPI.create(currentTaskId, subtaskData);
+            showMessage('Subtask criada com sucesso!', 'success');
+          }
+          
+          closeSubtaskModal();
+          await loadSubtasks();
+        } catch (error) {
+          showMessage('Erro ao salvar subtask: ' + error.message, 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fas fa-save"></i> Salvar';
+        }
+      });
+
+      async function toggleSubtaskStatus(subtaskId, checked) {
+        try {
+          await SubtaskAPI.update(currentTaskId, subtaskId, {
+            status: checked ? 'DONE' : 'TO_DO'
+          });
+          await loadSubtasks();
+        } catch (error) {
+          showMessage('Erro ao atualizar subtask: ' + error.message, 'error');
+          await loadSubtasks();
+        }
+      }
+
+      async function deleteSubtask(subtaskId) {
+        if (!confirm('Tem certeza que deseja excluir esta subtask?')) return;
+        
+        try {
+          await SubtaskAPI.delete(currentTaskId, subtaskId);
+          showMessage('Subtask excluída com sucesso!', 'success');
+          await loadSubtasks();
+        } catch (error) {
+          showMessage('Erro ao excluir subtask: ' + error.message, 'error');
+        }
+      }
+
+      function openEditTaskModal() {
+        window.location.href = `tasks.html?edit=${currentTaskId}`;
+      }
+
+      async function handleDeleteTask() {
+        if (!confirm('Tem certeza que deseja excluir esta task? Todas as subtasks também serão excluídas.')) return;
+        
+        try {
+          await TaskAPI.delete(currentTaskId);
+          showMessage('Task excluída com sucesso!', 'success');
+          setTimeout(() => window.location.href = 'tasks.html', 1500);
+        } catch (error) {
+          showMessage('Erro ao excluir task: ' + error.message, 'error');
+        }
+      }
+
+      function showMessage(text, type = "info") {
+        const messageDiv = document.getElementById("message");
+        messageDiv.className = `message ${type}`;
+        messageDiv.textContent = text;
+        messageDiv.style.display = "block";
+        setTimeout(() => {
+          messageDiv.textContent = "";
+          messageDiv.className = "";
+          messageDiv.style.display = "none";
+        }, 5000);
+      }
+    </script>
+  </body>
+</html>
+
